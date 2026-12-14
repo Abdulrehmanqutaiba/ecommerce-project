@@ -31,10 +31,41 @@ class OrderResource extends Resource
     {
         return $table
             ->columns([
-                //
+                // 1. Order ID
+                Tables\Columns\TextColumn::make('id')
+                    ->label('Order #')
+                    ->sortable(),
+
+                // 2. Customer Name (Magic yahan hai: 'user.name')
+                Tables\Columns\TextColumn::make('user.name')
+                    ->label('Customer')
+                    ->searchable() // Search bhi kar sakoge
+                    ->sortable(),
+
+                // 3. Total Price
+                Tables\Columns\TextColumn::make('grand_total')
+                    ->money('PKR') // Currency symbol
+                    ->label('Total Price'),
+
+                // 4. Status (Rang biranga badge)
+                Tables\Columns\TextColumn::make('status')
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'new' => 'info',       // Blue
+                        'processing' => 'warning', // Yellow
+                        'shipped' => 'primary', // Indigo
+                        'delivered' => 'success', // Green
+                        'cancelled' => 'danger',  // Red
+                        default => 'gray',
+                    }),
+
+                // 5. Date
+                Tables\Columns\TextColumn::make('created_at')
+                    ->dateTime()
+                    ->label('Order Date'),
             ])
             ->filters([
-                //
+                // Filters baad mein add karenge
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -45,7 +76,6 @@ class OrderResource extends Resource
                 ]),
             ]);
     }
-
     public static function getRelations(): array
     {
         return [
